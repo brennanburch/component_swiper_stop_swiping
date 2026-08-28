@@ -1,0 +1,96 @@
+:root {
+  --bg: #0d1117;
+  --panel: #161b22;
+  --border: #2d333c;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --accent: #3884ff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 12px;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.5 system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100vh;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+h1 { font-size: 14px; margin: 0; white-space: nowrap; }
+
+button {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+button.primary.picking { background: #b3261e; border-color: #b3261e; }
+
+#status { color: var(--muted); }
+#status.error { color: #ff7b72; }
+
+#meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.chip:empty { display: none; }
+
+#result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+}
+
+.section-title { font-weight: 600; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+
+#preview {
+  width: 100%;
+  height: 180px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+#tabs { display: flex; gap: 4px; }
+#tabs button { border-radius: 6px 6px 0 0; border-bottom: none; color: var(--muted); }
+#tabs button.active { color: var(--text); background: var(--panel); border-color: var(--accent); }
+
+#code {
+  flex: 1;
+  min-height: 120px;
+  margin: 0;
+  padding: 10px;
+  overflow: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 0 6px 6px 6px;
+  font: 11.5px/1.5 ui-monospace, "SF Mono", Menlo, monospace;
+  white-space: pre;
+  user-select: text;
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: 6px; }

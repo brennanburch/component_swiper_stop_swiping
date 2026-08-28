@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Descrambler test harness</title>
+  <style>
+    body { font-family: system-ui; padding: 24px; background: #f3f4f6; }
+    .cta:hover { background-color: rgb(29, 100, 220) !important; }
+    @keyframes cbx-pulse { 0% { opacity: 1; } 50% { opacity: .5; } 100% { opacity: 1; } }
+    .badge { animation: cbx-pulse 2s infinite; }
+    #out { white-space: pre-wrap; font: 11px/1.5 monospace; background: #fff; padding: 12px; margin-top: 24px; border: 1px solid #ddd; }
+  </style>
+</head>
+<body>
+  <p>
+    <button id="start">Start pick</button>
+    — then click the card below. Capture output appears at the bottom.
+  </p>
+  <div id="root"></div>
+  <pre id="out">(no capture yet)</pre>
+
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script>
+    // A small stateful component to capture: PricingCard with a counter.
+    const { useState, createElement: h } = React;
+
+    function PricingCard({ plan, price }) {
+      const [count, setCount] = useState(0);
+      return h("div", {
+        style: {
+          display: "flex", flexDirection: "column", gap: 16, padding: 24,
+          background: "#fff", borderRadius: 12, width: 320,
+          boxShadow: "0 4px 12px rgba(0,0,0,.1)",
+        },
+      },
+        h("span", { className: "badge", style: { fontSize: 12, color: "#6b7280" } }, "MOST POPULAR"),
+        h("h3", { style: { margin: 0, fontSize: 18, fontWeight: 600, color: "#111827" } }, plan + " — $" + price + "/mo"),
+        h("button", {
+          className: "cta",
+          onClick: () => setCount(count + 1),
+          style: {
+            backgroundColor: "rgb(56, 132, 255)", color: "#fff", border: "none",
+            padding: "8px 16px", borderRadius: 8, cursor: "pointer",
+            fontSize: 14, fontWeight: 500, transition: "background-color .2s",
+          },
+        }, "Upgrade now (clicked " + count + "×)")
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root"))
+      .render(h(PricingCard, { plan: "Pro", price: 29 }));
+  </script>
+
+  <!-- The real capture engine, loaded as a plain page script (same code the
+       extension injects into the MAIN world). -->
+  <script src="../src/content/main-world.js"></script>
+  <script src="../src/panel/convert.js"></script>
+  <script>
+    // Stand-in for the extension bridge + panel.
+    document.getElementById("start").addEventListener("click", () => {
+      window.postMessage({ __cbx: "CBX_DOWN", type: "CBX_START_PICK" }, "*");
+    });
+    window.addEventListener("message", (e) => {
+      if (!e.data || e.data.__cbx !== "CBX_UP") return;
+      const out = document.getElementById("out");
+      if (e.data.type === "CBX_ERROR") {
+        out.textContent = "ERROR: " + e.data.payload.message;
+        return;
+      }
+      if (e.data.type !== "CBX_CAPTURED") return;
+      const capture = e.data.payload;
+      const react = CBXConvert.toReact(capture);
+      const html = CBXConvert.toHtmlCss(capture);
+      const bs = CBXConvert.toBootstrap(capture);
+      // Render the Bootstrap 3 clone live for visual comparison.
+      let frame = document.getElementById("bs-preview");
+      if (!frame) {
+        frame = document.createElement("iframe");
+        frame.id = "bs-preview";
+        frame.style.cssText = "width:420px;height:280px;background:#fff;border:2px solid #3884ff;display:block;margin-top:24px;";
+        document.body.insertBefore(frame, out);
+      }
+      frame.srcdoc = "<body style='margin:12px'>" + bs.doc + "</body>";
+      out.textContent =
+        "=== META ===\n" +
+        JSON.stringify({ siteFramework: capture.siteFramework, component: capture.component?.owners?.[0]?.name, fonts: capture.fonts, truncated: capture.truncated }, null, 2) +
+        "\n\n=== BOOTSTRAP 3 ===\n" + bs.doc +
+        "\n\n=== REACT ===\n" + react.code +
+        "\n\n=== CSS (html output) ===\n" + html.css;
+    });
+  </script>
+</body>
+</html>

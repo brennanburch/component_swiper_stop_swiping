@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Component Descrambler",
+  "version": "0.1.0",
+  "description": "Point at any component on a live site and clone it into a React + Tailwind component, with best-effort behavior reconstruction from framework internals.",
+  "permissions": ["sidePanel", "tabs"],
+  "action": {
+    "default_title": "Component Descrambler — open panel, then pick an element"
+  },
+  "side_panel": {
+    "default_path": "src/panel/panel.html"
+  },
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content/bridge.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content/main-world.js"],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    }
+  ]
+}
